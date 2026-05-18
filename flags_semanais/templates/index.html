@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flags Semanais · Board Academy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:       #1A1A2E;
+      --navy-deep:  #0E0E1C;
+      --navy-card:  #141428;
+      --navy-row:   #12121F;
+      --gold:       #B8860B;
+      --gold-light: #DAA520;
+      --gold-dim:   #7a5a08;
+      --gold-glow:  #FFD700;
+      --white:      #EAEAF0;
+      --muted:      #5a5a78;
+      --border:     rgba(184,134,11,0.18);
+      --border-sub: rgba(255,255,255,0.05);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy-deep);
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Scanline texture ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.04) 2px,
+        rgba(0,0,0,0.04) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── Checkered corner accent ── */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; right: 0;
+      width: 120px;
+      height: 120px;
+      background-image:
+        linear-gradient(45deg, rgba(184,134,11,0.12) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(184,134,11,0.12) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(184,134,11,0.12) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(184,134,11,0.12) 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      pointer-events: none;
+      z-index: 0;
+      mask-image: linear-gradient(225deg, rgba(0,0,0,0.6) 30%, transparent 70%);
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Header ── */
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 120px;
+      height: 2px;
+      background: var(--gold);
+    }
+
+    .logo-area {}
+
+    .logo-area h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: 0.1em;
+      color: var(--gold-glow);
+      line-height: 1;
+      text-shadow: 0 0 40px rgba(255,215,0,0.2);
+    }
+
+    .logo-area .subtitle {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-top: 0.4rem;
+    }
+
+    .header-right {
+      text-align: right;
+      font-family: 'IBM Plex Mono', monospace;
+    }
+
+    #updated-at {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--gold-light);
+      margin-bottom: 0.3rem;
+    }
+
+    .refresh-hint {
+      font-size: 0.62rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.8rem;
+      margin-bottom: 2.8rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    .legend-item span { font-size: 0.95rem; }
+
+    /* ── Sections ── */
+    .section { margin-bottom: 4rem; }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, var(--border), transparent);
+    }
+
+    .section-count {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ── Table ── */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .table-wrap::-webkit-scrollbar { height: 4px; }
+    .table-wrap::-webkit-scrollbar-track { background: var(--navy-deep); }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    thead tr {
+      background: var(--navy-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      padding: 0.85rem 0.6rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.63rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      white-space: nowrap;
+      font-weight: 500;
+    }
+
+    th:first-child {
+      text-align: left;
+      padding-left: 1rem;
+      min-width: 200px;
+    }
+
+    th:not(:first-child) {
+      text-align: center;
+      min-width: 96px;
+    }
+
+    tbody tr {
+      background: var(--navy-row);
+      border-bottom: 1px solid var(--border-sub);
+      transition: background 0.12s;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(20,20,40,0.6);
+    }
+
+    tbody tr:hover { background: rgba(184,134,11,0.04); }
+
+    /* ── Pessoa cell ── */
+    .td-pessoa {
+      padding: 0.5rem 0.5rem 0.5rem 1rem;
+    }
+
+    .pessoa-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .foto-wrap {
+      flex-shrink: 0;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      overflow: hidden;
+      background: var(--navy-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      color: var(--gold-dim);
+    }
+
+    .foto-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .pessoa-info { line-height: 1.35; overflow: hidden; }
+
+    .pessoa-nome {
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 130px;
+    }
+
+    .pessoa-time {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.6rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+
+    /* ── Flag cell ── */
+    td.td-flag {
+      text-align: center;
+      padding: 0.4rem 0.3rem;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .flag-inner {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 84px;
+      height: 52px;
+      border-radius: 2px;
+      border: 1px solid;
+      gap: 3px;
+      transition: filter 0.15s, transform 0.1s;
+      position: relative;
+    }
+
+    .flag-inner::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.03);
+      border-radius: 2px;
+    }
+
+    td.td-flag:hover .flag-inner {
+      filter: brightness(1.25);
+      transform: scale(1.04);
+    }
+
+    .flag-emoji { font-size: 1.05rem; line-height: 1; }
+    .flag-pct {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .flag-empty {
+      display: inline-flex;
+      width: 84px;
+      height: 52px;
+      align-items: center;
+      justify-content: center;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--border-sub);
+    }
+
+    /* ── Tooltip ── */
+    #tooltip {
+      position: fixed;
+      z-index: 9998;
+      background: var(--navy-card);
+      border: 1px solid var(--gold-dim);
+      border-radius: 4px;
+      padding: 0.9rem 1.1rem;
+      min-width: 210px;
+      max-width: 290px;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      line-height: 1.5;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.15s, transform 0.15s;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(184,134,11,0.15);
+    }
+
+    #tooltip.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tip-header {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 0.9rem;
+      letter-spacing: 0.12em;
+      color: var(--gold-glow);
+      margin-bottom: 0.15rem;
+    }
+
+    .tip-week {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-bottom: 0.7rem;
+      letter-spacing: 0.08em;
+    }
+
+    .tip-section {
+      font-size: 0.6rem;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin: 0.6rem 0 0.25rem;
+    }
+
+    .tip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.8rem;
+      color: var(--muted);
+    }
+
+    .tip-row .val { color: var(--white); }
+    .tip-row .val.highlight { color: var(--gold-glow); font-weight: 600; font-size: 0.85rem; }
+
+    .tip-divider {
+      border: none;
+      border-top: 1px solid var(--border-sub);
+      margin: 0.55rem 0;
+    }
+
+    /* ── Loading & Error ── */
+    #loading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 55vh;
+      gap: 1.5rem;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 2px solid rgba(184,134,11,0.15);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    #error-box {
+      display: none;
+      background: rgba(180,30,30,0.08);
+      border: 1px solid rgba(180,30,30,0.25);
+      border-radius: 4px;
+      padding: 1.2rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      color: #ff7070;
+      white-space: pre-wrap;
+      line-height: 1.6;
+      margin: 2rem 0;
+    }
+
+    #content { display: none; }
+
+    /* ── Responsive ── */
+    @media (max-width: 700px) {
+      .container { padding: 1rem 1rem; }
+      header { grid-template-columns: 1fr; }
+      .header-right { text-align: left; }
+      .legend { gap: 0.5rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="logo-area">
+      <h1>⚑ Flags Semanais</h1>
+      <p class="subtitle">Board Academy &nbsp;·&nbsp; Comercial &nbsp;·&nbsp; Últimas 4 semanas</p>
+    </div>
+    <div class="header-right">
+      <span id="updated-at">—</span>
+      <span class="refresh-hint">↻ atualiza a cada 10 min</span>
+    </div>
+  </header>
+
+  <div class="legend">
+    <div class="legend-item"><span>🔵</span> Blue &nbsp;≥ 120%</div>
+    <div class="legend-item"><span>🟢</span> Green ≥ 100%</div>
+    <div class="legend-item"><span>🟡</span> Yellow 70–99%</div>
+    <div class="legend-item"><span>🔴</span> Red 20–69%</div>
+    <div class="legend-item"><span>⚫</span> Black &lt; 20%</div>
+  </div>
+
+  <div id="loading">
+    <div class="spinner"></div>
+    <span class="loading-text">Buscando dados...</span>
+  </div>
+
+  <div id="error-box"></div>
+
+  <div id="content">
+    <div class="section" id="sec-closers">
+      <div class="section-title">
+        Closers
+        <span class="section-count" id="count-closers"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="table-closers"></table>
+      </div>
+    </div>
+
+    <div class="section" id="sec-sdrs">
+      <div class="section-title">
+        SDRs
+        <span class="section-count" id="count-sdrs"></span>
+      </div>
+      <div class="table-wrap">
+        <table id="table-sdrs"></table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Tooltip global -->
+<div id="tooltip"></div>
+
+<script>
+  // ── Dados de células ─────────────────────────────────────────────────────────
+  const CELLS = {};
+  let cellSeq = 0;
+
+  // ── Formatos ──────────────────────────────────────────────────────────────────
+  const fmtBRL = (v) =>
+    new Intl.NumberFormat('pt-BR', {
+      style: 'currency', currency: 'BRL', maximumFractionDigits: 0,
+    }).format(v);
+
+  const fmtPct = (v) => `${v}%`;
+
+  // ── Fallback de foto ──────────────────────────────────────────────────────────
+  function fotoFallback(img, nome) {
+    const ini = nome ? nome.charAt(0).toUpperCase() : '?';
+    img.parentElement.innerHTML = ini;
+  }
+
+  // ── Build table ───────────────────────────────────────────────────────────────
+  function buildTable(tableEl, pessoas, semanas) {
+    if (!pessoas.length) {
+      tableEl.innerHTML = '<tbody><tr><td colspan="99" style="padding:1.5rem 1rem;color:var(--muted);font-family:\'IBM Plex Mono\',monospace;font-size:0.72rem;">Nenhum colaborador encontrado.</td></tr></tbody>';
+      return;
+    }
+
+    // Cabeçalho
+    let html = '<thead><tr><th>Pessoa</th>';
+    semanas.forEach(s => { html += `<th>${s}</th>`; });
+    html += '</tr></thead><tbody>';
+
+    // Linhas
+    pessoas.forEach(p => {
+      html += '<tr>';
+
+      // Foto + nome
+      const ini = p.nome ? p.nome.charAt(0).toUpperCase() : '?';
+      html += `
+        <td class="td-pessoa">
+          <div class="pessoa-cell">
+            <div class="foto-wrap">
+              <img src="${p.foto}" alt="${p.nome}"
+                   onload="this.style.display='block'"
+                   onerror="fotoFallback(this,'${ini}')">
+            </div>
+            <div class="pessoa-info">
+              <div class="pessoa-nome">${p.nome}</div>
+              <div class="pessoa-time">${p.time || p.cargo}</div>
+            </div>
+          </div>
+        </td>`;
+
+      // Semanas
+      p.semanas.forEach(sem => {
+        const c = sem.cell;
+        if (!c) {
+          html += `<td class="td-flag"><div class="flag-empty">—</div></td>`;
+        } else {
+          const key = `c${cellSeq++}`;
+          CELLS[key] = { nome: p.nome, label: sem.label, cell: c };
+          html += `
+            <td class="td-flag" onclick="showTip(event,'${key}')">
+              <div class="flag-inner"
+                   style="background:${c.bg};color:${c.clr};border-color:${c.clr}55;">
+                <span class="flag-emoji">${c.emoji}</span>
+                <span class="flag-pct">${fmtPct(c.pct)}</span>
+              </div>
+            </td>`;
+        }
+      });
+
+      html += '</tr>';
+    });
+
+    html += '</tbody>';
+    tableEl.innerHTML = html;
+  }
+
+  // ── Tooltip ───────────────────────────────────────────────────────────────────
+  const tip = document.getElementById('tooltip');
+
+  function showTip(event, key) {
+    event.stopPropagation();
+    const { nome, label, cell: c } = CELLS[key];
+
+    let html = `
+      <div class="tip-header">${nome}</div>
+      <div class="tip-week">${label}</div>`;
+
+    if (c.tipo === 'closer') {
+      html += `
+        <div class="tip-row"><span>Meta</span><span class="val">${fmtBRL(c.meta_fin)}</span></div>
+        <div class="tip-row"><span>Realizado</span><span class="val">${fmtBRL(c.realizado_fin)}</span></div>
+        <hr class="tip-divider">
+        <div class="tip-row"><span>Atingimento</span><span class="val highlight">${fmtPct(c.pct)}</span></div>`;
+    } else {
+      // SDR
+      const mr = c.meta_reu;
+      html += `
+        <div class="tip-section">Reuniões · 70%</div>
+        <div class="tip-row"><span>Meta</span><span class="val">${mr ? mr.toFixed(1) : '—'}</span></div>
+        <div class="tip-row"><span>Realizadas</span><span class="val">${c.realizado_reu}</span></div>
+        <div class="tip-row"><span>Atingimento</span><span class="val">${fmtPct(c.pct_reu)}</span></div>
+        <div class="tip-section">Financeiro · 30%</div>
+        <div class="tip-row"><span>Meta</span><span class="val">${fmtBRL(c.meta_fin)}</span></div>
+        <div class="tip-row"><span>Realizado</span><span class="val">${fmtBRL(c.realizado_fin)}</span></div>
+        <div class="tip-row"><span>Atingimento</span><span class="val">${fmtPct(c.pct_fin)}</span></div>
+        <hr class="tip-divider">
+        <div class="tip-row"><span>Total</span><span class="val highlight">${fmtPct(c.pct)}</span></div>`;
+    }
+
+    tip.innerHTML = html;
+
+    // Posicionamento
+    const VW = window.innerWidth, VH = window.innerHeight;
+    const W = 290, H = 260;
+    let x = event.clientX + 14, y = event.clientY + 14;
+    if (x + W > VW - 10) x = event.clientX - W - 14;
+    if (y + H > VH - 10) y = event.clientY - H - 14;
+    tip.style.left = Math.max(8, x) + 'px';
+    tip.style.top  = Math.max(8, y) + 'px';
+
+    tip.classList.add('show');
+  }
+
+  document.addEventListener('click', () => tip.classList.remove('show'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') tip.classList.remove('show'); });
+
+  // ── Carga principal ───────────────────────────────────────────────────────────
+  async function load() {
+    document.getElementById('loading').style.display = 'flex';
+    document.getElementById('content').style.display = 'none';
+    document.getElementById('error-box').style.display = 'none';
+
+    try {
+      const res = await fetch('/api/flags');
+      const data = await res.json();
+
+      if (!data.ok) throw new Error(data.error + '\n\n' + (data.trace || ''));
+
+      buildTable(document.getElementById('table-closers'), data.closers, data.semanas);
+      buildTable(document.getElementById('table-sdrs'),   data.sdrs,    data.semanas);
+
+      document.getElementById('count-closers').textContent = `${data.closers.length} pessoas`;
+      document.getElementById('count-sdrs').textContent    = `${data.sdrs.length} pessoas`;
+      document.getElementById('updated-at').textContent    = `↻ ${data.updated}`;
+
+      document.getElementById('loading').style.display = 'none';
+      document.getElementById('content').style.display = 'block';
+
+    } catch (err) {
+      document.getElementById('loading').style.display = 'none';
+      const eb = document.getElementById('error-box');
+      eb.style.display = 'block';
+      eb.textContent = '❌ Erro ao carregar: ' + err.message;
+      console.error(err);
+    }
+  }
+
+  load();
+  setInterval(load, 10 * 60 * 1000);
+</script>
+</body>
+</html>
